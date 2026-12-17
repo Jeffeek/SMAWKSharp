@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>SMAWKSharp</PackageId>
+    <Description>SMAWK row-minima search for totally monotone matrices in O(rows + cols). Dependency-free and AOT-compatible.</Description>
+    <Authors>Mikhail Ilyushin</Authors>
+    <Copyright>Copyright (c) 2026 Mikhail Ilyushin</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>smawk;monge;totally-monotone;matrix-search;dynamic-programming;algorithms;aot</PackageTags>
+    <PackageProjectUrl>https://github.com/Jeffeek/SMAWKSharp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Jeffeek/SMAWKSharp</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="SMAWKSharp.Tests" />
+  </ItemGroup>
+</Project>
