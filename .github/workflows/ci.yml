@@ -64,3 +64,54 @@ jobs:
           directory: ${{ github.workspace }}/artifacts/test-results
           flags: ${{ matrix.platform.rid }}-${{ matrix.tfm }}
           fail_ci_if_error: false
+
+  aot-smoke:
+    name: Native AOT smoke (${{ matrix.platform.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: windows-latest, rid: win-x64 }
+    runs-on: ${{ matrix.platform.os }}
+    steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+          global-json-file: global.json
+
+      - name: Publish native AOT
+        run: dotnet publish tests/SMAWKSharp.AotSmoke -c Release -f net10.0 -r ${{ matrix.platform.rid }} -o aot-out
+
+      - name: Run
+        shell: bash
+        run: ./aot-out/SMAWKSharp.AotSmoke
+
+  stress:
+    name: Stress test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+          global-json-file: global.json
+
+      - run: dotnet run -c Release -f net10.0 --project tests/SMAWKSharp.StressTests

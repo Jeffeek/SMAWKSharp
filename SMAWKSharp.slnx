@@ -11,7 +11,12 @@
   <Folder Name="/src/">
     <Project Path="src/SMAWKSharp/SMAWKSharp.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/SMAWKSharp.Benchmarks/SMAWKSharp.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/SMAWKSharp.AotSmoke/SMAWKSharp.AotSmoke.csproj" />
+    <Project Path="tests/SMAWKSharp.StressTests/SMAWKSharp.StressTests.csproj" />
     <Project Path="tests/SMAWKSharp.Tests/SMAWKSharp.Tests.csproj" />
   </Folder>
 </Solution>
