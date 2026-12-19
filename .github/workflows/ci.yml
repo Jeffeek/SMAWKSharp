@@ -90,7 +90,7 @@ jobs:
           global-json-file: global.json
 
       - name: Publish native AOT
-        run: dotnet publish tests/SMAWKSharp.AotSmoke -c Release -f net10.0 -r ${{ matrix.platform.rid }} -o aot-out
+        run: dotnet publish tests/SMAWKSharp.AotSmoke -c Release -f net11.0 -r ${{ matrix.platform.rid }} -o aot-out
 
       - name: Run
         shell: bash
@@ -114,4 +114,4 @@ jobs:
           dotnet-version: 11.0.x
           global-json-file: global.json
 
-      - run: dotnet run -c Release -f net10.0 --project tests/SMAWKSharp.StressTests
+      - run: dotnet run -c Release -f net11.0 --project tests/SMAWKSharp.StressTests

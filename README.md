@@ -50,9 +50,9 @@ SMAWK requires a totally monotone matrix. If it is not totally monotone, the res
 
 ```
 dotnet test -c Release --project tests/SMAWKSharp.Tests   # unit and property tests
-dotnet run -c Release -f net10.0 --project tests/SMAWKSharp.StressTests
-dotnet run -c Release -f net10.0 --project benchmarks/SMAWKSharp.Benchmarks
-dotnet run -c Release -f net10.0 --project examples/SMAWKSharp.Examples
+dotnet run -c Release -f net11.0 --project tests/SMAWKSharp.StressTests
+dotnet run -c Release -f net11.0 --project benchmarks/SMAWKSharp.Benchmarks
+dotnet run -c Release -f net11.0 --project examples/SMAWKSharp.Examples
 ```
 
 `tests/SMAWKSharp.AotSmoke` is published with native AOT in CI and must print `OK`.

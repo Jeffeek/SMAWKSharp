@@ -8,6 +8,18 @@
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/SolutionFiles/.github/">
+    <File Path=".github/dependabot.yml" />
+  </Folder>
+  <Folder Name="/SolutionFiles/.github/workflows/">
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/codeql.yml" />
+    <File Path=".github/workflows/dependency-review.yml" />
+    <File Path=".github/workflows/fuzz.yml" />
+    <File Path=".github/workflows/nuget-activity-monitor.yml" />
+    <File Path=".github/workflows/release.yml" />
+    <File Path=".github/workflows/scorecard.yml" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/SMAWKSharp/SMAWKSharp.csproj" />
   </Folder>

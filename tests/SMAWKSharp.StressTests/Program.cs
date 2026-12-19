@@ -1,6 +1,6 @@
 using SMAWKSharp;
 
-// Usage: dotnet run -c Release -f net10.0 [iterations] [seed]
+// Usage: dotnet run -c Release -f net11.0 [iterations] [seed]
 var iterations = args.Length > 0 ? int.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture) : 200;
 var seed = args.Length > 1 ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 12345;
 var rng = new Random(seed);

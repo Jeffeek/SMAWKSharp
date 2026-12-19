@@ -44,4 +44,4 @@ jobs:
         run: |
           SEED="${SEED_INPUT:-$RANDOM$RANDOM}"
           echo "seed=$SEED iterations=$ITERATIONS"
-          dotnet run -c Release -f net10.0 --project tests/SMAWKSharp.StressTests -- "$ITERATIONS" "$SEED"
+          dotnet run -c Release -f net11.0 --project tests/SMAWKSharp.StressTests -- "$ITERATIONS" "$SEED"
