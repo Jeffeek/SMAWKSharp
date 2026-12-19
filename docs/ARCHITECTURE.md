@@ -4,11 +4,12 @@
 
 | Path | Contents |
 |---|---|
-| `src/SMAWKSharp` | The library: `Smawk`, `DivideAndConquer`, `Monge`, `ISmawkMatrix<T>`, `DelegateMatrix<T>` |
+| `src/SMAWKSharp` | The library: `Smawk`, `DivideAndConquer`, `Monge`, `ISmawkMatrix<T>`, and internal `DelegateMatrix<T>` |
 | `tests/SMAWKSharp.Tests` | Unit tests and an FsCheck property test, checked against a brute-force oracle |
 | `tests/SMAWKSharp.StressTests` | Console app: large random Monge matrices against brute force |
 | `tests/SMAWKSharp.AotSmoke` | Native AOT publish check; prints `OK` |
 | `benchmarks/SMAWKSharp.Benchmarks` | BenchmarkDotNet comparisons |
+| `examples/SMAWKSharp.Examples` | Runnable example: nearest-centre assignment via SMAWK |
 
 ## Matrix abstraction
 
@@ -26,7 +27,7 @@ Rows are described by start and step, so no row arrays are allocated.
 
 ### Scratch memory
 
-One `int` buffer of `cols + 2 * rows` holds the initial column list followed by the reduced lists of each recursion level. Those lists shrink with the row count (`rows`, `rows / 2`, ...), which is why this size suffices. The span overload rents the buffer from `ArrayPool<int>.Shared`; the overload taking a scratch span never allocates. `Smawk.ScratchLength` gives the required size.
+One `int` buffer of `cols + 2 * rows` holds the initial column list followed by the reduced lists of each recursion level. At each level the kept list holds at most `min(cols, rowCount)` columns and `rowCount` halves, so the lists sum to less than `2 * rows`; with the initial `cols` list, this size suffices. The pooled overload rents the buffer from `ArrayPool<int>.Shared`; the caller-scratch overload never allocates. `Smawk.ScratchLength` gives the required size.
 
 ## Divide and conquer (`DivideAndConquer.cs`)
 
@@ -34,10 +35,10 @@ Solves the middle row by a scan, then recurses on the upper and lower halves wit
 
 ## Monge validators (`Monge.cs`)
 
-`IsMonge` and `IsTotallyMonotone` check the precondition in O(rows * cols). They are for tests and debugging, not for production paths.
+`IsMonge` checks every adjacent 2x2 minor in O(rows * cols). `IsTotallyMonotone` checks every 2x2 submatrix in O(rows² * cols²), so it is only practical on small matrices. Both are for tests and debugging, not production paths.
 
 ## Correctness strategy
 
 - Unit tests and a property test compare both algorithms against brute force.
-- The stress project repeats that on matrices up to 1500 x 1500; CI runs it on every build and weekly with a random seed (`fuzz.yml`).
+- The stress project repeats that on matrices up to 1500 x 1500; CI runs it on every CI run and weekly with a random seed (`fuzz.yml`).
 - The AOT smoke test guards against trimming and AOT-unsafe constructs.

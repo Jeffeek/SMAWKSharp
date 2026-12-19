@@ -5,11 +5,11 @@ using SMAWKSharp;
 double[] points = [0.5, 1.2, 3.8, 4.1, 7.7, 9.0];
 double[] centres = [1.0, 4.0, 8.0];
 
-var nearest = Smawk.RowMinima(points.Length, centres.Length, (i, j) => (points[i] - centres[j]) * (points[i] - centres[j]));
+var assignments = Smawk.RowMinima(points.Length, centres.Length, (i, j) => (points[i] - centres[j]) * (points[i] - centres[j]));
 
 for (var i = 0; i < points.Length; i++)
 {
-    Console.WriteLine($"point {points[i]} -> centre {centres[nearest[i]]}");
+    Console.WriteLine($"point {points[i]} -> centre {centres[assignments[i]]}");
 }
 
 // Validate the Monge property before trusting a custom cost function.

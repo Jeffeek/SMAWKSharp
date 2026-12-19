@@ -11,41 +11,41 @@ for (var iter = 0; iter < iterations; iter++)
     var cols = rng.Next(1, 1500);
     var a = Sorted(rng, rows);
     var b = Sorted(rng, cols);
-    var evals = 0L;
+    var evaluations = 0L;
 
-    var smawk = Smawk.RowMinima(rows, cols, F);
-    var smawkEvals = evals;
-    var dc = DivideAndConquer.RowMinima(rows, cols, F);
+    var smawkResult = Smawk.RowMinima(rows, cols, Cost);
+    var smawkEvaluations = evaluations;
+    var divideAndConquer = DivideAndConquer.RowMinima(rows, cols, Cost);
 
     for (var i = 0; i < rows; i++)
     {
         var best = 0;
         for (var j = 1; j < cols; j++)
         {
-            if (F(i, j) < F(i, best))
+            if (Cost(i, j) < Cost(i, best))
             {
                 best = j;
             }
         }
 
-        if (smawk[i] != best || dc[i] != best)
+        if (smawkResult[i] != best || divideAndConquer[i] != best)
         {
-            Console.Error.WriteLine($"FAIL seed={seed} iter={iter} {rows}x{cols} row={i} expected={best} smawk={smawk[i]} dc={dc[i]}");
+            Console.Error.WriteLine($"FAIL seed={seed} iter={iter} {rows}x{cols} row={i} expected={best} smawk={smawkResult[i]} divideAndConquer={divideAndConquer[i]}");
             return 1;
         }
     }
 
     if (iter % 50 == 0)
     {
-        Console.WriteLine($"iter {iter}: {rows}x{cols} ok, smawk evals/(rows+cols) = {(double)smawkEvals / (rows + cols):F2}");
+        Console.WriteLine($"iter {iter}: {rows}x{cols} ok, smawk evals/(rows+cols) = {(double)smawkEvaluations / (rows + cols):F2}");
     }
 
     continue;
 
-    long F(int i, int j)
+    long Cost(int i, int j)
     {
         // ReSharper disable once AccessToModifiedClosure
-        evals++;
+        evaluations++;
         return (a[i] - b[j]) * (a[i] - b[j]);
     }
 }

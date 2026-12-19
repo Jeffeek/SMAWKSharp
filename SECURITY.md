@@ -28,7 +28,7 @@ You can expect an acknowledgement within 7 days. Once the problem is confirmed, 
 
 These count as vulnerabilities:
 
-- Valid arguments (non-negative sizes, sufficiently long spans) that make a method throw anything other than the documented `ArgumentException` family, or read or write out of range.
+- Valid arguments (non-negative sizes, sufficiently long spans) that make a method throw anything other than the documented `ArgumentException` or one of its subclasses (`ArgumentNullException`, `ArgumentOutOfRangeException`), or read or write out of range.
 - Dimensions that cause unbounded allocation or arithmetic overflow without an `OverflowException`.
 - Anything in the build or release pipeline that could put tampered code into the published NuGet package.
 

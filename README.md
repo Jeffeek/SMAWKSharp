@@ -30,7 +30,7 @@ var result = new int[a.Length];
 Smawk.RowMinima<long, Squared>(a.Length, b.Length, new Squared(a, b), result);
 ```
 
-The span overload rents its scratch buffer from `ArrayPool`, so it does not allocate in steady state. To control the buffer yourself, pass a span of at least `Smawk.ScratchLength(rows, cols)` ints.
+The pooled overload rents its scratch buffer from `ArrayPool`, so it does not allocate in steady state. To control the buffer yourself, pass a span of at least `Smawk.ScratchLength(rows, cols)` ints.
 
 ## API
 
@@ -38,26 +38,28 @@ The span overload rents its scratch buffer from `ArrayPool`, so it does not allo
 |---|---|
 | `Smawk.RowMinima` | O(rows + cols) evaluations; leftmost minimum per row |
 | `DivideAndConquer.RowMinima` | O((rows + cols) log rows) evaluations, no scratch buffer |
-| `Monge.IsMonge`, `Monge.IsTotallyMonotone` | O(rows * cols) validators, for tests and debugging |
+| `Monge.IsMonge` | O(rows * cols) check of the Monge property (implies total monotonicity) |
+| `Monge.IsTotallyMonotone` | O(rows² * cols²) direct check of total monotonicity, for tests and debugging |
 | `ISmawkMatrix<T>` | Implicit matrix entry accessor |
 
 ## Requirements on the matrix
 
-The matrix must be totally monotone. If it is not, the result is undefined and no exception is thrown. Use the `Monge` validators in tests to check your cost function.
+SMAWK requires a totally monotone matrix. If it is not totally monotone, the result is undefined and no exception is thrown. `DivideAndConquer` only needs the leftmost-minimum column to be non-decreasing with the row, which is weaker. Use the `Monge` validators in tests to check your cost function.
 
 ## Tests and tools
 
 ```
-dotnet test -c Release                                      # unit and property tests
+dotnet test -c Release --project tests/SMAWKSharp.Tests   # unit and property tests
 dotnet run -c Release -f net10.0 --project tests/SMAWKSharp.StressTests
 dotnet run -c Release -f net10.0 --project benchmarks/SMAWKSharp.Benchmarks
+dotnet run -c Release -f net10.0 --project examples/SMAWKSharp.Examples
 ```
 
 `tests/SMAWKSharp.AotSmoke` is published with native AOT in CI and must print `OK`.
 
 ## Design
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the algorithm steps, scratch layout and correctness strategy.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the algorithm steps, scratch layout and correctness strategy, and [docs/BENCHMARKS.md](docs/BENCHMARKS.md) for benchmark results and analysis.
 
 ## Roadmap
 

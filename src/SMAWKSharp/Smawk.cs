@@ -1,6 +1,6 @@
 namespace SMAWKSharp;
 
-/// <summary>Implicit matrix entries for <see cref="Smawk"/>. Implement as a <c>struct</c> so the JIT can inline <see cref="GetValue"/>.</summary>
+/// <summary>Implicit matrix entries for the row-minima algorithms. Implement as a <c>struct</c> so the JIT can inline <see cref="GetValue"/>.</summary>
 public interface ISmawkMatrix<out T>
 {
     /// <summary>Returns the entry at (<paramref name="row"/>, <paramref name="col"/>).</summary>
@@ -11,6 +11,14 @@ public interface ISmawkMatrix<out T>
 public static class Smawk
 {
     /// <summary>Convenience overload over a delegate; allocates the result array.</summary>
+    /// <param name="rows">Number of rows, at least 0.</param>
+    /// <param name="cols">Number of columns, at least 0 (at least 1 when <paramref name="rows"/> is positive).</param>
+    /// <param name="value">Returns the entry at (row, col); called O(rows + cols) times.</param>
+    /// <param name="comparer">Value ordering; defaults to <see cref="Comparer{T}.Default"/>.</param>
+    /// <returns>One column index per row: the column of the leftmost minimum.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A dimension is negative, or <paramref name="rows"/> is positive and <paramref name="cols"/> is zero.</exception>
+    /// <exception cref="OverflowException"><c>cols + 2 * rows</c> exceeds <see cref="int.MaxValue"/>.</exception>
     // ReSharper disable BadListLineBreaks
     public static int[] RowMinima<T>(int rows, int cols, Func<int, int, T> value, IComparer<T>? comparer = null)
         // ReSharper restore BadListLineBreaks
@@ -24,21 +32,23 @@ public static class Smawk
 
     /// <summary>
     /// Writes, for every row, the column of its leftmost minimum into <paramref name="result"/>. The matrix must be totally
-    /// monotone (for example Monge); the result is undefined otherwise. Uses O(rows + cols) evaluations and one scratch buffer.
+    /// monotone (for example Monge); the result is undefined otherwise. Uses O(rows + cols) evaluations and rents its scratch
+    /// buffer from <c>ArrayPool&lt;int&gt;.Shared</c>, so steady-state calls do not allocate.
     /// </summary>
     /// <param name="rows">Number of rows, at least 0.</param>
-    /// <param name="cols">Number of columns, at least 1 when <paramref name="rows"/> is positive.</param>
+    /// <param name="cols">Number of columns, at least 0 (at least 1 when <paramref name="rows"/> is positive).</param>
     /// <param name="matrix">The implicit matrix.</param>
     /// <param name="result">Receives one column index per row; length must be at least <paramref name="rows"/>.</param>
     /// <param name="comparer">Value ordering; defaults to <see cref="Comparer{T}.Default"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A dimension is negative, or <paramref name="rows"/> is positive and <paramref name="cols"/> is zero.</exception>
+    /// <exception cref="ArgumentException"><paramref name="result"/> is shorter than <paramref name="rows"/>.</exception>
+    /// <exception cref="OverflowException"><c>cols + 2 * rows</c> exceeds <see cref="int.MaxValue"/>.</exception>
     // ReSharper disable BadListLineBreaks
     public static void RowMinima<T, TMatrix>(int rows, int cols, TMatrix matrix, Span<int> result, IComparer<T>? comparer = null)
         // ReSharper restore BadListLineBreaks
         where TMatrix : struct, ISmawkMatrix<T>
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(rows);
-        ArgumentOutOfRangeException.ThrowIfNegative(cols);
-        var needed = checked(cols + 2 * rows);
+        var needed = ScratchLength(rows, cols);
         var rented = System.Buffers.ArrayPool<int>.Shared.Rent(needed);
         try
         {
@@ -57,10 +67,31 @@ public static class Smawk
         }
     }
 
-    /// <summary>Scratch length required by the allocation-free overload: <c>cols + 2 * rows</c> ints.</summary>
-    public static int ScratchLength(int rows, int cols) => checked(cols + 2 * rows);
+    /// <summary>Scratch length required by the caller-scratch overload: <c>cols + 2 * rows</c> ints.</summary>
+    /// <param name="rows">Number of rows, at least 0.</param>
+    /// <param name="cols">Number of columns, at least 0.</param>
+    /// <returns>The number of ints required in <c>scratch</c>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="cols"/> is negative.</exception>
+    /// <exception cref="OverflowException"><c>cols + 2 * rows</c> exceeds <see cref="int.MaxValue"/>.</exception>
+    public static int ScratchLength(int rows, int cols)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(rows);
+        ArgumentOutOfRangeException.ThrowIfNegative(cols);
+        return checked(cols + 2 * rows);
+    }
 
-    /// <summary>Same as the span overload but uses caller-provided <paramref name="scratch"/> (at least <see cref="ScratchLength"/> ints), so it never allocates.</summary>
+    /// <summary>
+    /// Same as the pooled overload, but uses caller-provided <paramref name="scratch"/> (at least <see cref="ScratchLength"/> ints), so it never allocates.
+    /// </summary>
+    /// <param name="rows">Number of rows, at least 0.</param>
+    /// <param name="cols">Number of columns, at least 0 (at least 1 when <paramref name="rows"/> is positive).</param>
+    /// <param name="matrix">The implicit matrix.</param>
+    /// <param name="result">Receives one column index per row; length must be at least <paramref name="rows"/>.</param>
+    /// <param name="scratch">Working memory; length must be at least <see cref="ScratchLength"/> ints.</param>
+    /// <param name="comparer">Value ordering; defaults to <see cref="Comparer{T}.Default"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A dimension is negative, or <paramref name="rows"/> is positive and <paramref name="cols"/> is zero.</exception>
+    /// <exception cref="ArgumentException"><paramref name="result"/> is shorter than <paramref name="rows"/>, or <paramref name="scratch"/> is shorter than <see cref="ScratchLength"/>.</exception>
+    /// <exception cref="OverflowException"><c>cols + 2 * rows</c> exceeds <see cref="int.MaxValue"/>.</exception>
     // ReSharper disable BadListLineBreaks
     public static void RowMinima<T, TMatrix>(int rows, int cols, TMatrix matrix, Span<int> result, Span<int> scratch, IComparer<T>? comparer = null)
         // ReSharper restore BadListLineBreaks
@@ -84,7 +115,8 @@ public static class Smawk
             throw new ArgumentException("Scratch span is too short; see ScratchLength.", nameof(scratch));
         }
 
-        // Kept-column lists shrink with the row count (at most rows, rows/2, ...), so cols + 2 * rows ints suffice.
+        // At each recursion level the kept list holds at most min(cols, rowCount) columns and rowCount halves, so the
+        // lists sum to less than 2 * rows; with the initial cols list, cols + 2 * rows ints suffice.
         var allCols = scratch[..cols];
         for (var j = 0; j < cols; j++)
         {
@@ -105,8 +137,8 @@ public static class Smawk
 
     // Rows are rowStart + k * rowStep for k in [0, rowCount), so no row arrays are allocated.
     private static void Solve<T, TMatrix>(
-        TMatrix f,
-        IComparer<T> cmp,
+        TMatrix matrix,
+        IComparer<T> comparer,
         int rowStart,
         int rowStep,
         int rowCount,
@@ -123,60 +155,60 @@ public static class Smawk
 
         // REDUCE: drop columns that cannot hold a row minimum, leaving at most rowCount columns.
         var kept = scratch[..Math.Min(cols.Length, rowCount)];
-        var n = 0;
-        foreach (var c in cols)
+        var keptCount = 0;
+        foreach (var column in cols)
         {
-            while (n > 0)
+            while (keptCount > 0)
             {
-                var r = rowStart + (n - 1) * rowStep;
-                if (cmp.Compare(f.GetValue(r, kept[n - 1]), f.GetValue(r, c)) <= 0)
+                var previousRow = rowStart + (keptCount - 1) * rowStep;
+                if (comparer.Compare(matrix.GetValue(previousRow, kept[keptCount - 1]), matrix.GetValue(previousRow, column)) <= 0)
                 {
                     break;
                 }
 
-                n--;
+                keptCount--;
             }
 
-            if (n < rowCount)
+            if (keptCount < rowCount)
             {
-                kept[n++] = c;
+                kept[keptCount++] = column;
             }
         }
 
-        // Recurse on the odd rows (every second row).
+        // Recurse on every second row: rowStart + rowStep, rowStart + 3 * rowStep, ...
         Solve(
-            f,
-            cmp,
+            matrix,
+            comparer,
             rowStart + rowStep,
             checked(rowStep * 2),
             rowCount / 2,
-            kept[..n],
+            kept[..keptCount],
             scratch[kept.Length..],
             result
         );
 
-        // INTERPOLATE: each even row only scans between the minima of its odd neighbours.
-        var j = 0;
+        // INTERPOLATE: solve the remaining rows (k = 0, 2, 4, ...); each scans between the minima of its solved neighbours.
+        var scanIndex = 0;
         for (var k = 0; k < rowCount; k += 2)
         {
             var row = rowStart + k * rowStep;
-            var limit = k + 1 < rowCount ? result[rowStart + (k + 1) * rowStep] : kept[n - 1];
-            var best = j;
-            var bestValue = f.GetValue(row, kept[j]);
-            while (kept[j] != limit)
+            var lastColumn = k + 1 < rowCount ? result[rowStart + (k + 1) * rowStep] : kept[keptCount - 1];
+            var bestIndex = scanIndex;
+            var bestValue = matrix.GetValue(row, kept[scanIndex]);
+            while (kept[scanIndex] != lastColumn)
             {
-                j++;
-                var v = f.GetValue(row, kept[j]);
-                if (cmp.Compare(v, bestValue) >= 0)
+                scanIndex++;
+                var candidateValue = matrix.GetValue(row, kept[scanIndex]);
+                if (comparer.Compare(candidateValue, bestValue) >= 0)
                 {
                     continue;
                 }
 
-                bestValue = v;
-                best = j;
+                bestValue = candidateValue;
+                bestIndex = scanIndex;
             }
 
-            result[row] = kept[best];
+            result[row] = kept[bestIndex];
         }
     }
 }

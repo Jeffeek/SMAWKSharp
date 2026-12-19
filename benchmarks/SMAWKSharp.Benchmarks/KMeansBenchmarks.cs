@@ -2,10 +2,10 @@ using BenchmarkDotNet.Attributes;
 
 namespace SMAWKSharp.Benchmarks;
 
-// Layer j: next[i] = min over p < i of prev[p] + cost(p, i), where cost(p, i) is the within-cluster sum of squares of
+// Layer j: next[i] = min over p < i of prevLayer[p] + cost(p, i), where cost(p, i) is the within-cluster sum of squares of
 // sorted points [p, i). That matrix is Monge (infeasible cells are +Infinity), so each layer is one SMAWK row-minima call.
 // ReSharper disable once MemberCanBeInternal
-public readonly struct KMeansLayer(IReadOnlyList<double> prev, IReadOnlyList<double> sum, IReadOnlyList<double> sumSq) : ISmawkMatrix<double>
+public readonly struct KMeansLayer(IReadOnlyList<double> prevLayer, IReadOnlyList<double> prefixSum, IReadOnlyList<double> prefixSumSq) : ISmawkMatrix<double>
 {
     public double GetValue(int row, int col)
     {
@@ -14,9 +14,9 @@ public readonly struct KMeansLayer(IReadOnlyList<double> prev, IReadOnlyList<dou
             return double.PositiveInfinity;
         }
 
-        var n = row - col;
-        var s = sum[row] - sum[col];
-        return prev[col] + (sumSq[row] - sumSq[col]) - s * s / n;
+        var count = row - col;
+        var clusterSum = prefixSum[row] - prefixSum[col];
+        return prevLayer[col] + (prefixSumSq[row] - prefixSumSq[col]) - clusterSum * clusterSum / count;
     }
 }
 
@@ -24,12 +24,12 @@ public readonly struct KMeansLayer(IReadOnlyList<double> prev, IReadOnlyList<dou
 // ReSharper disable once ClassCanBeSealed.Global
 public class KMeansBenchmarks
 {
-    private double[] _sum = [];
-    private double[] _sumSq = [];
-    private double[] _first = [];
-    private double[] _prev = [];
-    private double[] _next = [];
-    private int[] _arg = [];
+    private double[] _prefixSum = [];
+    private double[] _prefixSumSq = [];
+    private double[] _baseLayer = [];
+    private double[] _prevLayer = [];
+    private double[] _nextLayer = [];
+    private int[] _argMin = [];
     private int[]? _scratch;
 
     [Params(1_000, 5_000)]
@@ -42,34 +42,35 @@ public class KMeansBenchmarks
     public void Setup()
     {
         var rng = new Random(7);
-        var x = new double[N];
+        var points = new double[N];
         for (var i = 0; i < N; i++)
         {
-            x[i] = rng.NextDouble() * 1000;
+            points[i] = rng.NextDouble() * 1000;
         }
 
-        Array.Sort(x);
-        _sum = new double[N + 1];
-        _sumSq = new double[N + 1];
+        Array.Sort(points);
+        _prefixSum = new double[N + 1];
+        _prefixSumSq = new double[N + 1];
         for (var i = 0; i < N; i++)
         {
-            _sum[i + 1] = _sum[i] + x[i];
-            _sumSq[i + 1] = _sumSq[i] + x[i] * x[i];
+            _prefixSum[i + 1] = _prefixSum[i] + points[i];
+            _prefixSumSq[i + 1] = _prefixSumSq[i] + points[i] * points[i];
         }
 
-        _first = new double[N + 1];
+        // One cluster: cost(0, i) for i in [1, N].
+        _baseLayer = new double[N + 1];
         for (var i = 1; i <= N; i++)
         {
-            _first[i] = Cost(0, i);
+            _baseLayer[i] = Cost(0, i);
         }
 
-        _first[0] = double.PositiveInfinity;
-        _prev = new double[N + 1];
-        _next = new double[N + 1];
-        _arg = new int[N + 1];
+        _baseLayer[0] = double.PositiveInfinity;
+        _prevLayer = new double[N + 1];
+        _nextLayer = new double[N + 1];
+        _argMin = new int[N + 1];
 
         var expected = BruteForce();
-        var actual = Smawk();
+        var actual = SmawkLayers();
         if (Math.Abs(expected - actual) > 1e-6 * Math.Max(1, Math.Abs(expected)))
         {
             throw new InvalidOperationException($"Mismatch: brute force {expected}, SMAWK {actual}");
@@ -78,55 +79,55 @@ public class KMeansBenchmarks
 
     private double Cost(int p, int i)
     {
-        var s = _sum[i] - _sum[p];
-        return _sumSq[i] - _sumSq[p] - s * s / (i - p);
+        var clusterSum = _prefixSum[i] - _prefixSum[p];
+        return _prefixSumSq[i] - _prefixSumSq[p] - clusterSum * clusterSum / (i - p);
     }
 
     [Benchmark(Baseline = true)]
     public double BruteForce()
     {
-        Array.Copy(_first, _prev, N + 1);
+        Array.Copy(_baseLayer, _prevLayer, N + 1);
         for (var layer = 2; layer <= K; layer++)
         {
-            _next[0] = double.PositiveInfinity;
+            _nextLayer[0] = double.PositiveInfinity;
             for (var i = 1; i <= N; i++)
             {
                 var best = double.PositiveInfinity;
                 for (var p = 0; p < i; p++)
                 {
-                    var v = _prev[p] + Cost(p, i);
+                    var v = _prevLayer[p] + Cost(p, i);
                     if (v < best)
                     {
                         best = v;
                     }
                 }
 
-                _next[i] = best;
+                _nextLayer[i] = best;
             }
 
-            (_prev, _next) = (_next, _prev);
+            (_prevLayer, _nextLayer) = (_nextLayer, _prevLayer);
         }
 
-        return _prev[N];
+        return _prevLayer[N];
     }
 
     [Benchmark]
-    public double Smawk()
+    public double SmawkLayers()
     {
-        Array.Copy(_first, _prev, N + 1);
-        _scratch ??= new int[SMAWKSharp.Smawk.ScratchLength(N + 1, N + 1)];
+        Array.Copy(_baseLayer, _prevLayer, N + 1);
+        _scratch ??= new int[Smawk.ScratchLength(N + 1, N + 1)];
         for (var layer = 2; layer <= K; layer++)
         {
-            SMAWKSharp.Smawk.RowMinima<double, KMeansLayer>(N + 1, N + 1, new KMeansLayer(_prev, _sum, _sumSq), _arg, _scratch);
-            var m = new KMeansLayer(_prev, _sum, _sumSq);
+            Smawk.RowMinima<double, KMeansLayer>(N + 1, N + 1, new KMeansLayer(_prevLayer, _prefixSum, _prefixSumSq), _argMin, _scratch);
+            var layerMatrix = new KMeansLayer(_prevLayer, _prefixSum, _prefixSumSq);
             for (var i = 0; i <= N; i++)
             {
-                _next[i] = m.GetValue(i, _arg[i]);
+                _nextLayer[i] = layerMatrix.GetValue(i, _argMin[i]);
             }
 
-            (_prev, _next) = (_next, _prev);
+            (_prevLayer, _nextLayer) = (_nextLayer, _prevLayer);
         }
 
-        return _prev[N];
+        return _prevLayer[N];
     }
 }

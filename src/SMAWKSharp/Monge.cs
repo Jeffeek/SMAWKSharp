@@ -2,13 +2,21 @@ using System.Numerics;
 
 namespace SMAWKSharp;
 
-/// <summary>Validation of the matrix properties SMAWK relies on. Both checks cost O(rows * cols) evaluations.</summary>
+/// <summary>
+/// Validators for the matrix properties SMAWK relies on. <see cref="IsMonge{T, TMatrix}"/> checks adjacent 2x2 minors in
+/// O(rows * cols); <see cref="IsTotallyMonotone{T, TMatrix}"/> checks all 2x2 submatrices in O(rows^2 * cols^2).
+/// </summary>
 public static class Monge
 {
     /// <summary>
     /// Returns true when every adjacent 2x2 minor satisfies f(i,j) + f(i+1,j+1) &lt;= f(i,j+1) + f(i+1,j), which implies the
-    /// Monge property for the whole matrix. Sums are not overflow-checked; use a wide enough <typeparamref name="T"/>.
+    /// Monge property for the whole matrix. Returns true when rows &lt; 2 or cols &lt; 2. Sums are not overflow-checked; use a
+    /// wide enough <typeparamref name="T"/>.
     /// </summary>
+    /// <param name="rows">Number of rows, at least 0.</param>
+    /// <param name="cols">Number of columns, at least 0.</param>
+    /// <param name="matrix">The implicit matrix to check.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="cols"/> is negative.</exception>
     // ReSharper disable once MemberCanBePrivate.Global
     public static bool IsMonge<T, TMatrix>(int rows, int cols, TMatrix matrix)
         where T : INumber<T>
@@ -31,6 +39,11 @@ public static class Monge
     }
 
     /// <summary>Delegate overload of <see cref="IsMonge{T, TMatrix}"/>.</summary>
+    /// <param name="rows">Number of rows, at least 0.</param>
+    /// <param name="cols">Number of columns, at least 0.</param>
+    /// <param name="value">Returns the entry at (row, col).</param>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="cols"/> is negative.</exception>
     public static bool IsMonge<T>(int rows, int cols, Func<int, int, T> value)
         where T : INumber<T>
     {
@@ -42,6 +55,11 @@ public static class Monge
     /// Returns true when the matrix is totally monotone for row minima: for every 2x2 submatrix (rows a &lt; b, columns c &lt; d),
     /// f(a,c) &gt; f(a,d) implies f(b,c) &gt; f(b,d). Checks all O(rows^2 * cols^2) submatrices, so use it in tests and debugging only.
     /// </summary>
+    /// <param name="rows">Number of rows, at least 0.</param>
+    /// <param name="cols">Number of columns, at least 0.</param>
+    /// <param name="matrix">The implicit matrix to check.</param>
+    /// <param name="comparer">Value ordering; defaults to <see cref="Comparer{T}.Default"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="cols"/> is negative.</exception>
     // ReSharper disable BadListLineBreaks
     public static bool IsTotallyMonotone<T, TMatrix>(int rows, int cols, TMatrix matrix, IComparer<T>? comparer = null)
         // ReSharper restore BadListLineBreaks
