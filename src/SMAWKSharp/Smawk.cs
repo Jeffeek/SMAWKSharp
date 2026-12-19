@@ -11,7 +11,9 @@ public interface ISmawkMatrix<out T>
 public static class Smawk
 {
     /// <summary>Convenience overload over a delegate; allocates the result array.</summary>
+    // ReSharper disable BadListLineBreaks
     public static int[] RowMinima<T>(int rows, int cols, Func<int, int, T> value, IComparer<T>? comparer = null)
+        // ReSharper restore BadListLineBreaks
     {
         ArgumentNullException.ThrowIfNull(value);
         ArgumentOutOfRangeException.ThrowIfNegative(rows);
@@ -29,7 +31,9 @@ public static class Smawk
     /// <param name="matrix">The implicit matrix.</param>
     /// <param name="result">Receives one column index per row; length must be at least <paramref name="rows"/>.</param>
     /// <param name="comparer">Value ordering; defaults to <see cref="Comparer{T}.Default"/>.</param>
+    // ReSharper disable BadListLineBreaks
     public static void RowMinima<T, TMatrix>(int rows, int cols, TMatrix matrix, Span<int> result, IComparer<T>? comparer = null)
+        // ReSharper restore BadListLineBreaks
         where TMatrix : struct, ISmawkMatrix<T>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(rows);
@@ -38,7 +42,14 @@ public static class Smawk
         var rented = System.Buffers.ArrayPool<int>.Shared.Rent(needed);
         try
         {
-            RowMinima(rows, cols, matrix, result, rented.AsSpan(0, needed), comparer);
+            RowMinima(
+                rows,
+                cols,
+                matrix,
+                result,
+                rented.AsSpan(0, needed),
+                comparer
+            );
         }
         finally
         {
@@ -50,7 +61,9 @@ public static class Smawk
     public static int ScratchLength(int rows, int cols) => checked(cols + 2 * rows);
 
     /// <summary>Same as the span overload but uses caller-provided <paramref name="scratch"/> (at least <see cref="ScratchLength"/> ints), so it never allocates.</summary>
+    // ReSharper disable BadListLineBreaks
     public static void RowMinima<T, TMatrix>(int rows, int cols, TMatrix matrix, Span<int> result, Span<int> scratch, IComparer<T>? comparer = null)
+        // ReSharper restore BadListLineBreaks
         where TMatrix : struct, ISmawkMatrix<T>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(rows);
@@ -78,13 +91,29 @@ public static class Smawk
             allCols[j] = j;
         }
 
-        Solve(matrix, comparer ?? Comparer<T>.Default, 0, 1, rows, allCols, scratch[cols..], result);
+        Solve(
+            matrix,
+            comparer ?? Comparer<T>.Default,
+            0,
+            1,
+            rows,
+            allCols,
+            scratch[cols..],
+            result
+        );
     }
 
     // Rows are rowStart + k * rowStep for k in [0, rowCount), so no row arrays are allocated.
     private static void Solve<T, TMatrix>(
-        TMatrix f, IComparer<T> cmp, int rowStart, int rowStep, int rowCount,
-        ReadOnlySpan<int> cols, Span<int> scratch, Span<int> result)
+        TMatrix f,
+        IComparer<T> cmp,
+        int rowStart,
+        int rowStep,
+        int rowCount,
+        ReadOnlySpan<int> cols,
+        Span<int> scratch,
+        Span<int> result
+    )
         where TMatrix : struct, ISmawkMatrix<T>
     {
         if (rowCount == 0)
@@ -115,7 +144,16 @@ public static class Smawk
         }
 
         // Recurse on the odd rows (every second row).
-        Solve(f, cmp, rowStart + rowStep, checked(rowStep * 2), rowCount / 2, kept[..n], scratch[kept.Length..], result);
+        Solve(
+            f,
+            cmp,
+            rowStart + rowStep,
+            checked(rowStep * 2),
+            rowCount / 2,
+            kept[..n],
+            scratch[kept.Length..],
+            result
+        );
 
         // INTERPOLATE: each even row only scans between the minima of its odd neighbours.
         var j = 0;
@@ -129,11 +167,13 @@ public static class Smawk
             {
                 j++;
                 var v = f.GetValue(row, kept[j]);
-                if (cmp.Compare(v, bestValue) < 0)
+                if (cmp.Compare(v, bestValue) >= 0)
                 {
-                    bestValue = v;
-                    best = j;
+                    continue;
                 }
+
+                bestValue = v;
+                best = j;
             }
 
             result[row] = kept[best];

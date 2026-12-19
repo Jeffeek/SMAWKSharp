@@ -8,7 +8,9 @@ namespace SMAWKSharp;
 public static class DivideAndConquer
 {
     /// <summary>Writes the leftmost minimum column of every row into <paramref name="result"/>.</summary>
+    // ReSharper disable BadListLineBreaks
     public static void RowMinima<T, TMatrix>(int rows, int cols, TMatrix matrix, Span<int> result, IComparer<T>? comparer = null)
+        // ReSharper restore BadListLineBreaks
         where TMatrix : struct, ISmawkMatrix<T>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(rows);
@@ -24,11 +26,21 @@ public static class DivideAndConquer
         }
 
         ArgumentOutOfRangeException.ThrowIfZero(cols);
-        Solve(matrix, comparer ?? Comparer<T>.Default, 0, rows - 1, 0, cols - 1, result);
+        Solve(
+            matrix,
+            comparer ?? Comparer<T>.Default,
+            0,
+            rows - 1,
+            0,
+            cols - 1,
+            result
+        );
     }
 
     /// <summary>Convenience overload over a delegate; allocates the result array.</summary>
+    // ReSharper disable BadListLineBreaks
     public static int[] RowMinima<T>(int rows, int cols, Func<int, int, T> value, IComparer<T>? comparer = null)
+        // ReSharper restore BadListLineBreaks
     {
         ArgumentNullException.ThrowIfNull(value);
         ArgumentOutOfRangeException.ThrowIfNegative(rows);
@@ -37,29 +49,50 @@ public static class DivideAndConquer
         return result;
     }
 
-    private static void Solve<T, TMatrix>(TMatrix f, IComparer<T> cmp, int rowLo, int rowHi, int colLo, int colHi, Span<int> result)
+    private static void Solve<T, TMatrix>(
+        TMatrix f,
+        IComparer<T> cmp,
+        int rowLo,
+        int rowHi,
+        int colLo,
+        int colHi,
+        Span<int> result
+    )
         where TMatrix : struct, ISmawkMatrix<T>
     {
-        if (rowLo > rowHi)
+        while (true)
         {
-            return;
-        }
-
-        var mid = (rowLo + rowHi) >>> 1;
-        var best = colLo;
-        var bestValue = f.GetValue(mid, colLo);
-        for (var j = colLo + 1; j <= colHi; j++)
-        {
-            var v = f.GetValue(mid, j);
-            if (cmp.Compare(v, bestValue) < 0)
+            if (rowLo > rowHi)
             {
+                return;
+            }
+
+            var mid = (rowLo + rowHi) >>> 1;
+            var best = colLo;
+            var bestValue = f.GetValue(mid, colLo);
+            for (var j = colLo + 1; j <= colHi; j++)
+            {
+                var v = f.GetValue(mid, j);
+                if (cmp.Compare(v, bestValue) >= 0)
+                {
+                    continue;
+                }
+
                 bestValue = v;
                 best = j;
             }
-        }
 
-        result[mid] = best;
-        Solve(f, cmp, rowLo, mid - 1, colLo, best, result);
-        Solve(f, cmp, mid + 1, rowHi, best, colHi, result);
+            result[mid] = best;
+            Solve(f,
+                cmp,
+                rowLo,
+                mid - 1,
+                colLo,
+                best,
+                result
+            );
+            rowLo = mid + 1;
+            colLo = best;
+        }
     }
 }

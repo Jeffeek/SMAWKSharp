@@ -24,7 +24,6 @@ public class ScratchOverloadTests
             var cols = rng.Next(1, 40);
             var a = Sorted(rng, rows);
             var b = Sorted(rng, cols);
-            long F(int i, int j) => (a[i] - b[j]) * (a[i] - b[j]);
 
             var expected = new int[rows];
             for (var i = 0; i < rows; i++)
@@ -42,6 +41,9 @@ public class ScratchOverloadTests
             var scratch = new int[Smawk.ScratchLength(rows, cols)];
             Smawk.RowMinima<long, DelegateMatrix<long>>(rows, cols, new DelegateMatrix<long>(F), result, scratch);
             Assert.Equal(expected, result);
+            continue;
+
+            long F(int i, int j) => (a[i] - b[j]) * (a[i] - b[j]);
         }
     }
 
@@ -51,6 +53,6 @@ public class ScratchOverloadTests
         var result = new int[4];
         var scratch = new int[Smawk.ScratchLength(4, 4) - 1];
         Assert.Throws<ArgumentException>(() =>
-            Smawk.RowMinima<long, DelegateMatrix<long>>(4, 4, new DelegateMatrix<long>((i, j) => i + j), result, scratch));
+            Smawk.RowMinima<long, DelegateMatrix<long>>(4, 4, new DelegateMatrix<long>(static (i, j) => i + j), result, scratch));
     }
 }

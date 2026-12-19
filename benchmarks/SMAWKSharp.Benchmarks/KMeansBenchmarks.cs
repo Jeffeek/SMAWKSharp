@@ -4,7 +4,8 @@ namespace SMAWKSharp.Benchmarks;
 
 // Layer j: next[i] = min over p < i of prev[p] + cost(p, i), where cost(p, i) is the within-cluster sum of squares of
 // sorted points [p, i). That matrix is Monge (infeasible cells are +Infinity), so each layer is one SMAWK row-minima call.
-public readonly struct KMeansLayer(double[] prev, double[] sum, double[] sumSq) : ISmawkMatrix<double>
+// ReSharper disable once MemberCanBeInternal
+public readonly struct KMeansLayer(IReadOnlyList<double> prev, IReadOnlyList<double> sum, IReadOnlyList<double> sumSq) : ISmawkMatrix<double>
 {
     public double GetValue(int row, int col)
     {
@@ -20,6 +21,7 @@ public readonly struct KMeansLayer(double[] prev, double[] sum, double[] sumSq) 
 }
 
 [MemoryDiagnoser]
+// ReSharper disable once ClassCanBeSealed.Global
 public class KMeansBenchmarks
 {
     private double[] _sum = [];

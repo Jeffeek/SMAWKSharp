@@ -12,11 +12,6 @@ for (var iter = 0; iter < iterations; iter++)
     var a = Sorted(rng, rows);
     var b = Sorted(rng, cols);
     var evals = 0L;
-    long F(int i, int j)
-    {
-        evals++;
-        return (a[i] - b[j]) * (a[i] - b[j]);
-    }
 
     var smawk = Smawk.RowMinima(rows, cols, F);
     var smawkEvals = evals;
@@ -43,6 +38,15 @@ for (var iter = 0; iter < iterations; iter++)
     if (iter % 50 == 0)
     {
         Console.WriteLine($"iter {iter}: {rows}x{cols} ok, smawk evals/(rows+cols) = {(double)smawkEvals / (rows + cols):F2}");
+    }
+
+    continue;
+
+    long F(int i, int j)
+    {
+        // ReSharper disable once AccessToModifiedClosure
+        evals++;
+        return (a[i] - b[j]) * (a[i] - b[j]);
     }
 }
 

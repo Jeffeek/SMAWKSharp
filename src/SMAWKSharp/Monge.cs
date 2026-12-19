@@ -9,6 +9,7 @@ public static class Monge
     /// Returns true when every adjacent 2x2 minor satisfies f(i,j) + f(i+1,j+1) &lt;= f(i,j+1) + f(i+1,j), which implies the
     /// Monge property for the whole matrix. Sums are not overflow-checked; use a wide enough <typeparamref name="T"/>.
     /// </summary>
+    // ReSharper disable once MemberCanBePrivate.Global
     public static bool IsMonge<T, TMatrix>(int rows, int cols, TMatrix matrix)
         where T : INumber<T>
         where TMatrix : struct, ISmawkMatrix<T>
@@ -41,7 +42,9 @@ public static class Monge
     /// Returns true when the matrix is totally monotone for row minima: for every 2x2 submatrix (rows a &lt; b, columns c &lt; d),
     /// f(a,c) &gt; f(a,d) implies f(b,c) &gt; f(b,d). Checks all O(rows^2 * cols^2) submatrices, so use it in tests and debugging only.
     /// </summary>
+    // ReSharper disable BadListLineBreaks
     public static bool IsTotallyMonotone<T, TMatrix>(int rows, int cols, TMatrix matrix, IComparer<T>? comparer = null)
+        // ReSharper restore BadListLineBreaks
         where TMatrix : struct, ISmawkMatrix<T>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(rows);

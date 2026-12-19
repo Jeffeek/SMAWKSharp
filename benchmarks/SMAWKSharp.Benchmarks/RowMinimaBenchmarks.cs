@@ -1,14 +1,15 @@
 using BenchmarkDotNet.Attributes;
-using SMAWKSharp;
 
 namespace SMAWKSharp.Benchmarks;
 
-public readonly struct SquaredMatrix(long[] a, long[] b) : ISmawkMatrix<long>
+// ReSharper disable once MemberCanBeInternal
+public readonly struct SquaredMatrix(IReadOnlyList<long> a, IReadOnlyList<long> b) : ISmawkMatrix<long>
 {
     public long GetValue(int row, int col) => (a[row] - b[col]) * (a[row] - b[col]);
 }
 
 [MemoryDiagnoser]
+// ReSharper disable once ClassCanBeSealed.Global
 public class RowMinimaBenchmarks
 {
     private long[] _a = [];
@@ -17,6 +18,7 @@ public class RowMinimaBenchmarks
     private int[]? _scratch;
 
     [Params(100, 1_000, 10_000)]
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public int N { get; set; }
 
     [GlobalSetup]
@@ -47,11 +49,13 @@ public class RowMinimaBenchmarks
             for (var j = 1; j < N; j++)
             {
                 var v = m.GetValue(i, j);
-                if (v < bestValue)
+                if (v >= bestValue)
                 {
-                    bestValue = v;
-                    best = j;
+                    continue;
                 }
+
+                bestValue = v;
+                best = j;
             }
 
             _result[i] = best;
