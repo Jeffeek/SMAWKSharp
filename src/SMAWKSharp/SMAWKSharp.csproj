@@ -9,6 +9,7 @@
     <Authors>Mikhail Ilyushin</Authors>
     <Copyright>Copyright (c) 2026 Mikhail Ilyushin</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageIcon>logo_256x256.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>smawk;monge;totally-monotone;matrix-search;dynamic-programming;algorithms;aot</PackageTags>
     <PackageProjectUrl>https://github.com/Jeffeek/SMAWKSharp</PackageProjectUrl>
@@ -17,6 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\docs\assets\logo_256x256.png" Pack="true" PackagePath="\" />
     <InternalsVisibleTo Include="SMAWKSharp.Tests" />
   </ItemGroup>
 </Project>

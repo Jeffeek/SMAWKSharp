@@ -1,5 +1,11 @@
 # SMAWKSharp
 
+[![CI](https://github.com/Jeffeek/SMAWKSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeffeek/SMAWKSharp/actions/workflows/ci.yml)
+[![Release](https://github.com/Jeffeek/SMAWKSharp/actions/workflows/release.yml/badge.svg)](https://github.com/Jeffeek/SMAWKSharp/actions/workflows/release.yml)
+[![codecov](https://codecov.io/gh/Jeffeek/SMAWKSharp/branch/master/graph/badge.svg)](https://codecov.io/gh/Jeffeek/SMAWKSharp)
+
+![SMAWKSharp overview: row minima of totally monotone matrices in O(rows + cols)](docs/assets/presentation.gif)
+
 SMAWK row-minima search for .NET (Aggarwal, Klawe, Moran, Shor, Wilber 1987), plus a divide-and-conquer variant and Monge validators.
 
 For an implicit `rows x cols` matrix that is totally monotone (for example Monge), SMAWK finds the leftmost minimum of every row in O(rows + cols) cell evaluations instead of O(rows * cols).

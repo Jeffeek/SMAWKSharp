@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <g transform="scale(0.5)">
+    <path d="M152 96H372L416 140V360C416 390.928 390.928 416 360 416H152C121.072 416 96 390.928 96 360V152C96 121.072 121.072 96 152 96Z" fill="#0B1220"/>
+    <g fill="#2e4260">
+      <rect x="128" y="128" width="52" height="52" rx="10"/>
+      <rect x="196" y="128" width="52" height="52" rx="10"/>
+      <rect x="264" y="128" width="52" height="52" rx="10"/>
+      <rect x="332" y="128" width="52" height="52" rx="10"/>
+      <rect x="128" y="196" width="52" height="52" rx="10"/>
+      <rect x="196" y="196" width="52" height="52" rx="10"/>
+      <rect x="264" y="196" width="52" height="52" rx="10"/>
+      <rect x="332" y="196" width="52" height="52" rx="10"/>
+      <rect x="128" y="264" width="52" height="52" rx="10"/>
+      <rect x="196" y="264" width="52" height="52" rx="10"/>
+      <rect x="264" y="264" width="52" height="52" rx="10"/>
+      <rect x="332" y="264" width="52" height="52" rx="10"/>
+      <rect x="128" y="332" width="52" height="52" rx="10"/>
+      <rect x="196" y="332" width="52" height="52" rx="10"/>
+      <rect x="264" y="332" width="52" height="52" rx="10"/>
+      <rect x="332" y="332" width="52" height="52" rx="10"/>
+    </g>
+    <g fill="#22D3EE">
+      <rect x="128" y="128" width="52" height="52" rx="10"/>
+      <rect x="128" y="196" width="52" height="52" rx="10"/>
+      <rect x="196" y="264" width="52" height="52" rx="10"/>
+      <rect x="264" y="332" width="52" height="52" rx="10"/>
+    </g>
+    <path d="M154 154L154 222L222 290L290 358" stroke="#22D3EE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="290" cy="358" r="12" fill="#F59E0B"/>
+  </g>
+</svg>
