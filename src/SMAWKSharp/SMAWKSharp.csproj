@@ -6,8 +6,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>SMAWKSharp</PackageId>
     <Description>SMAWK row-minima search for totally monotone matrices in O(rows + cols). Dependency-free and AOT-compatible.</Description>
-    <Authors>Mikhail Ilyushin</Authors>
-    <Copyright>Copyright (c) 2026 Mikhail Ilyushin</Copyright>
+    <Authors>Jeffeek</Authors>
+    <Copyright>Copyright (c) 2026 Jeffeek</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>logo_256x256.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
